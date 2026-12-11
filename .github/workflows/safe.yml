@@ -1,0 +1,81 @@
+name: SH7 Safe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Tajawal font
+        run: curl -fsSL -o app/src/main/res/font/cairo.ttf https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/tajawal/Tajawal-Medium.ttf
+      - name: Zina first, black and gold
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          J = "app/src/main/java/sa/urtv/tv7/"
+          def sub(path, old, new):
+              p = pathlib.Path(path)
+              s = p.read_text(encoding="utf-8")
+              assert old in s, "not found: " + old
+              p.write_text(s.replace(old, new), encoding="utf-8")
+          H = J + "HomeActivity.java"
+          # Zina TV: visible and first
+          sub(H, "!isAllowedApp(pkg))", '(!isAllowedApp(pkg) && !ri.loadLabel(pm).toString().toLowerCase(Locale.US).contains("zina")))')
+          for x in "ab":
+              sub(H, f"int p{x} = priority({x}.packageName);", f'int p{x} = {x}.label.toLowerCase(Locale.US).contains("zina") ? -1 : priority({x}.packageName);')
+          # apply the black and gold theme once
+          sub(H, "super.onCreate(savedInstanceState);", """super.onCreate(savedInstanceState);
+                  if (!Prefs.get(this).getBoolean("lux_applied", false)) {
+                      Prefs.get(this).edit().putInt("theme_color", 10).putBoolean("lux_applied", true).apply();
+                  }""")
+          for c in ("0xFF86EFAC", "0xFF34D399", "0xFFA7F3D0"):
+              sub(H, c, "0xFFE8C872")
+          U = J + "UiTheme.java"
+          sub(U, "0xD605070B, 0x2EFFFFFF, 0xFFF8FAFC, 0xFF030508, 0xFF0C1018", "0xD60A0805, 0x55D4AF37, 0xFFE8C872, 0xFF050403, 0xFF14100A")
+          sub(U, "أسود سينمائي فخم (OLED)", "أسود وذهبي فاخر")
+          L = pathlib.Path("app/src/main/res/layout")
+          for f in (L / "activity_home.xml", L / "item_app.xml"):
+              s = f.read_text(encoding="utf-8")
+              for c in ("#38BDF8", "#34D399", "#86EFAC", "#A7F3D0"):
+                  s = s.replace(c, "#E8C872")
+              f.write_text(s, encoding="utf-8")
+          PY
+      - name: Safer build
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          M = pathlib.Path("app/src/main/AndroidManifest.xml")
+          s = M.read_text(encoding="utf-8")
+          s, a = re.subn(r'\s*<service\s+android:name="\.HomeKeyAccessibilityService".*?</service>', "", s, flags=re.S)
+          s, b = re.subn(r'\s*<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />', "", s)
+          assert a == 1 and b == 1
+          M.write_text(s, encoding="utf-8")
+          J = pathlib.Path("app/src/main/java/sa/urtv/tv7")
+          # no usage statistics
+          T = J / "TelemetryHelper.java"
+          s, n = re.subn(r"(void pingAsync\(Context ctx, boolean force\) \{)", r"\1\n        if (true) return;", T.read_text(encoding="utf-8"))
+          assert n == 1
+          T.write_text(s, encoding="utf-8")
+          # never accept an invalid certificate
+          for f in ("TelemetryHelper.java", "AiHelper.java", "AppUpdater.java"):
+              p = J / f
+              s, n = re.subn(r"(void checkServerTrusted\([^)]*\))\s*\{\s*\}", r'\1 throws java.security.cert.CertificateException { throw new java.security.cert.CertificateException("blocked"); }', p.read_text(encoding="utf-8"))
+              assert n == 1, f
+              p.write_text(s, encoding="utf-8")
+          PY
+      - run: gradle assembleDebug
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SH7-zina.apk
+          gh release delete zina --yes --cleanup-tag -R $GITHUB_REPOSITORY || true
+          gh release create zina SH7-zina.apk -t "SH7 Zina" -n "SH7 Safe" -R $GITHUB_REPOSITORY
