@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Defs, Figure, Rahl, Star8 } from "../figures";
-import { Dust, LightLeak, Stage } from "../fx";
+import { Dust, Haze, LightLeak, Stage } from "../fx";
 import { MosqueInterior, MosqueSkyline, NajdiHouses, Palm, Sky, Sun } from "../sets";
 import { SCENES } from "../script";
 import { SceneShots } from "../SceneKit";
@@ -54,20 +54,21 @@ const Path: React.FC = () => {
         <Defs />
         <Sky t={0.72} id="pathSky" />
         <Sun x={1500} y={240} r={46} intensity={0.75} />
-        <g transform={`translate(${bg} 0)`}>
+        <g transform={`translate(${bg} 0)`} filter="url(#dof2)">
           <MosqueSkyline x={420} y={860} scale={0.62} color="#C8A577" windows={0.25} rim={0.9} />
         </g>
-        <g transform={`translate(${mid} 0)`}>
+        <g transform={`translate(${mid} 0)`} filter="url(#dof1)">
           <NajdiHouses x={-900} y={900} count={9} seed={7} light={0.1} />
         </g>
         <rect x={-100} y={895} width={2120} height={260} fill="#CDAE82" />
         <path d="M -100 960 L 2020 960" stroke="#B48F60" strokeWidth={3} opacity={0.6} />
         <Figure x={1040} y={960} kind="child" scale={1.6} facing={-1} pose="walk" phase={f / 4.2} />
-        <g transform={`translate(${fg} 0)`} opacity={0.9}>
+        <g transform={`translate(${fg} 0)`} opacity={0.9} filter="url(#dof2)">
           <Palm x={-300} y={1150} s={1.9} color="#16261A" />
           <Palm x={600} y={1180} s={2.1} color="#16261A" />
         </g>
       </Stage>
+      <Haze y={70} opacity={0.5} />
       <LightLeak x={80} y={20} opacity={0.35} />
     </AbsoluteFill>
   );
@@ -86,12 +87,14 @@ const Welcome: React.FC = () => {
         <Defs />
         <MosqueInterior light={0.9} depth={6} />
         {/* حلقة في الخلفية */}
+        <g filter="url(#dof1)">
         {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
           <g key={i}>
             <Figure x={960 + i * 95} y={760 - Math.abs(i) * 14} kind="student" pose="sit" scale={0.62} facing={i < 0 ? 1 : -1} opacity={0.92} />
             <Rahl x={960 + i * 95 + (i < 0 ? 26 : -26)} y={760 - Math.abs(i) * 14} scale={0.5} />
           </g>
         ))}
+        </g>
         <Figure x={820} y={990} kind="teacher" scale={1.85} facing={1} hand={greet * 0.7} headNod={nod} />
         <Figure x={childX} y={1000} kind="child" scale={1.7} facing={-1} pose={walking ? "walk" : "stand"} phase={f / 4.5} headNod={-nod * 0.5} />
       </Stage>

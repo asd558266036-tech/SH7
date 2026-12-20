@@ -42,12 +42,16 @@ export const Camera: React.FC<{
     easing: Easing.bezier(0.33, 0, 0.3, 1),
   });
   const s = lerp(from.s, to.s, t);
-  const x = lerp(from.x, to.x, t);
-  const y = lerp(from.y, to.y, t);
+  // اهتزاز يدوي خفيف جدًا (Handheld) يمنح اللقطة حياة
+  const dx = Math.sin(frame / 37) * 2.2 + Math.sin(frame / 13.7) * 0.8;
+  const dy = Math.cos(frame / 41) * 1.8 + Math.sin(frame / 17.3) * 0.6;
+  const rot = Math.sin(frame / 53) * 0.12;
+  const x = lerp(from.x, to.x, t) + dx;
+  const y = lerp(from.y, to.y, t) + dy;
   return (
     <AbsoluteFill
       style={{
-        transform: `translate(${x}px, ${y}px) scale(${s})`,
+        transform: `translate(${x}px, ${y}px) scale(${s * 1.01}) rotate(${rot}deg)`,
         transformOrigin: "50% 50%",
       }}
     >
@@ -89,26 +93,59 @@ export const Shot: React.FC<{
           children
         )}
       </Camera>
-      {real ? <Grade /> : null}
+      {real ? <Grade /> : <Grade light />}
     </AbsoluteFill>
   );
 };
 
 /** تدريج لوني دافئ (ذهبي في الإضاءات، كحلي في الظلال) يوحّد اللقطات الحقيقية */
-export const Grade: React.FC = () => (
+export const Grade: React.FC<{ light?: boolean }> = ({ light }) => (
   <>
     <AbsoluteFill
       style={{
         background: `linear-gradient(180deg, ${C.navy} 0%, transparent 45%, ${C.goldDeep} 100%)`,
         mixBlendMode: "soft-light",
-        opacity: 0.55,
+        opacity: light ? 0.4 : 0.55,
       }}
     />
     <AbsoluteFill
-      style={{ backgroundColor: C.gold, mixBlendMode: "overlay", opacity: 0.12 }}
+      style={{ backgroundColor: C.gold, mixBlendMode: "overlay", opacity: light ? 0.07 : 0.12 }}
     />
   </>
 );
+
+/** ضوء ذهبي عابر عند بداية المشهد (انتقال سينمائي) */
+export const LightSweep: React.FC<{ at?: number; length?: number }> = ({ at = 0, length = 34 }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [at, at + length], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (p <= 0 || p >= 1) return null;
+  const o = Math.sin(p * Math.PI);
+  return (
+    <AbsoluteFill
+      style={{
+        background: `linear-gradient(105deg, transparent ${p * 120 - 40}%, rgba(235,212,154,0.55) ${p * 120 - 15}%, transparent ${p * 120 + 10}%)`,
+        mixBlendMode: "screen",
+        opacity: o,
+        pointerEvents: "none",
+      }}
+    />
+  );
+};
+
+/** ضباب جوي خفيف يمنح العمق */
+export const Haze: React.FC<{ y?: number; opacity?: number }> = ({ y = 55, opacity = 0.6 }) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill
+      style={{
+        background: `linear-gradient(180deg, transparent ${y - 25}%, rgba(240,220,180,0.35) ${y}%, transparent ${y + 30}%)`,
+        mixBlendMode: "screen",
+        opacity: opacity * (0.85 + Math.sin(frame / 60) * 0.15),
+        pointerEvents: "none",
+      }}
+    />
+  );
+};
 
 export const Vignette: React.FC<{ strength?: number }> = ({ strength = 0.75 }) => (
   <AbsoluteFill

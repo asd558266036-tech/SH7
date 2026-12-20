@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Defs, Figure, Rahl } from "../figures";
-import { Dust, LightLeak, Stage } from "../fx";
+import { Dust, Haze, LightLeak, Stage } from "../fx";
 import { MosqueInterior, MosqueSkyline, NajdiHouses, Palm, Rays, Sky, Sun } from "../sets";
 import { SCENES } from "../script";
 import { SceneShots } from "../SceneKit";
@@ -38,6 +38,7 @@ const Years: React.FC = () => {
         <rect x={960 + 2.1 * 30} y={1010 - 2.1 * H * 0.47} width={34} height={44} rx={4} fill="#1E3A2C" stroke={C.gold} strokeWidth={2} />
       </Stage>
       <AbsoluteFill style={{ backgroundColor: C.goldLight, opacity: flash, mixBlendMode: "screen" }} />
+      <Haze y={82} opacity={0.55} />
       <LightLeak x={70} y={30} opacity={0.35} />
     </AbsoluteFill>
   );
@@ -50,7 +51,7 @@ const Teach: React.FC = () => {
     <AbsoluteFill>
       <Stage>
         <Defs />
-        <g transform="translate(960 540) scale(1.45) translate(-960 -540)">
+        <g transform="translate(960 540) scale(1.45) translate(-960 -540)" filter="url(#dof2)">
           <MosqueInterior light={1} depth={5} carpetRows={false} />
         </g>
         <rect width={1920} height={1080} fill={C.navy} opacity={0.28} />

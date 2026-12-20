@@ -37,6 +37,28 @@ export const Defs: React.FC = () => (
       <stop offset="0.35" stopColor={C.phone} stopOpacity="0.35" />
       <stop offset="1" stopColor={C.phone} stopOpacity="0" />
     </radialGradient>
+    <linearGradient id="rimG" x1="0" x2="1">
+      <stop offset="0" stopColor={C.goldLight} stopOpacity="0" />
+      <stop offset="0.62" stopColor={C.goldLight} stopOpacity="0" />
+      <stop offset="1" stopColor={C.goldLight} stopOpacity="0.95" />
+    </linearGradient>
+    <linearGradient id="rimGL" x1="1" x2="0">
+      <stop offset="0" stopColor={C.goldLight} stopOpacity="0" />
+      <stop offset="0.62" stopColor={C.goldLight} stopOpacity="0" />
+      <stop offset="1" stopColor={C.goldLight} stopOpacity="0.95" />
+    </linearGradient>
+    <linearGradient id="shadeG" x1="0" x2="1">
+      <stop offset="0" stopColor="#1B2236" stopOpacity="0.32" />
+      <stop offset="0.45" stopColor="#1B2236" stopOpacity="0" />
+    </linearGradient>
+    <linearGradient id="hazeG" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor={C.goldLight} stopOpacity="0" />
+      <stop offset="0.7" stopColor={C.goldLight} stopOpacity="0.28" />
+      <stop offset="1" stopColor={C.goldLight} stopOpacity="0.05" />
+    </linearGradient>
+    <filter id="dof1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="dof2" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7" /></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
     <linearGradient id="beamG" x1="0" x2="0" y1="0" y2="1">
       <stop offset="0" stopColor={C.goldLight} stopOpacity="0.55" />
       <stop offset="1" stopColor={C.goldLight} stopOpacity="0" />
@@ -70,6 +92,8 @@ type FigureProps = {
   heightOverride?: number;
   opacity?: number;
   glow?: number;
+  rim?: number; // شدة إضاءة الحافة
+  rimSide?: 1 | -1; // جهة مصدر الضوء
 };
 
 /** شخصية سعودية بأسلوب سينمائي مبسّط (ثوب أبيض، طاقية/غترة/شماغ، بشت للمعلم) */
@@ -88,6 +112,8 @@ export const Figure: React.FC<FigureProps> = ({
   heightOverride,
   opacity = 1,
   glow = 0,
+  rim = 0.85,
+  rimSide = 1,
 }) => {
   const sp = SPEC[kind];
   const Hh = heightOverride ?? sp.H;
@@ -130,7 +156,21 @@ export const Figure: React.FC<FigureProps> = ({
         <ellipse cx={facing * Wd * 0.22} cy={-Hh * 0.075} rx={Wd * 0.78} ry={Hh * 0.085} fill="url(#thobeG)" />
       )}
       {/* الجسد */}
-      <path d={body} fill={sp.bisht ? "url(#thobeG)" : "url(#thobeG)"} />
+      <path d={body} fill="url(#thobeG)" />
+      <path d={body} fill="url(#shadeG)" />
+      {/* طيّات القماش */}
+      {[-0.18, 0.06, 0.24].map((k, i) => (
+        <path
+          key={i}
+          d={`M ${Wd * k} ${y1 + 10} Q ${Wd * (k + 0.03)} ${(y1 + hem) / 2} ${Wd * (k - 0.02)} ${hem - 4}`}
+          stroke={C.thobeShade}
+          strokeWidth={1.4}
+          fill="none"
+          opacity={0.45}
+        />
+      ))}
+      {/* إضاءة حافّة ذهبية من جهة الضوء */}
+      <path d={body} fill="none" stroke={rimSide > 0 ? "url(#rimG)" : "url(#rimGL)"} strokeWidth={3} opacity={rim} />
       {sp.bisht ? (
         <>
           <path
@@ -188,7 +228,15 @@ export const Figure: React.FC<FigureProps> = ({
             opacity={0.8}
           />
         ) : null}
+        <rect x={-r * 0.32} y={headCy + r * 0.7} width={r * 0.64} height={r * 0.55} fill={C.skinShade} />
+        {sp.head === "cap" ? <ellipse cx={-facing * r * 0.78 + fx} cy={headCy + r * 0.1} rx={r * 0.16} ry={r * 0.24} fill={C.skinShade} /> : null}
         <ellipse cx={fx} cy={headCy + r * 0.05} rx={r * (sp.head === "cap" ? 0.95 : 0.8)} ry={r * 0.98} fill="url(#skinG)" />
+        <path
+          d={`M ${fx - facing * r * 0.85} ${headCy - r * 0.5} Q ${fx - facing * r * 0.35} ${headCy + r * 0.1} ${fx - facing * r * 0.7} ${headCy + r * 0.75} A ${r * 0.9} ${r * 0.98} 0 0 ${facing > 0 ? 1 : 0} ${fx - facing * r * 0.85} ${headCy - r * 0.5} Z`}
+          fill="#5A3A26"
+          opacity={0.22}
+        />
+        <ellipse cx={fx + facing * r * 0.45} cy={headCy - r * 0.1} rx={r * 0.18} ry={r * 0.32} fill="#F2CFA6" opacity={0.35} />
         {sp.beard ? (
           <path
             d={`M ${fx - r * 0.76} ${headCy + r * 0.33} L ${fx + r * 0.76} ${headCy + r * 0.33} A ${r * 0.8} ${r * 1.08} 0 0 1 ${fx - r * 0.76} ${headCy + r * 0.33} Z`}

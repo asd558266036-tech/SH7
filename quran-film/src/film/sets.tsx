@@ -34,9 +34,11 @@ export const mix = (a: string, b: string, t: number) => {
 
 export const Sun: React.FC<{ x: number; y: number; r?: number; intensity?: number }> = ({ x, y, r = 70, intensity = 1 }) => (
   <g opacity={intensity}>
-    <circle cx={x} cy={y} r={r * 7} fill="url(#glowGold)" opacity={0.6} />
-    <circle cx={x} cy={y} r={r * 2.4} fill="url(#glowGold)" />
-    <circle cx={x} cy={y} r={r} fill="#FFF1CF" />
+    <circle cx={x} cy={y} r={r * 9} fill="url(#glowGold)" opacity={0.75} />
+    <circle cx={x} cy={y} r={r * 3.2} fill="url(#glowGold)" opacity={1} />
+    <circle cx={x} cy={y} r={r * 1.35} fill="#FFE2A0" opacity={0.55} filter="url(#soft)" />
+    <circle cx={x} cy={y} r={r} fill="#FFF6DC" />
+    <circle cx={x} cy={y} r={r * 1.9} fill="none" stroke="#FFE7B0" strokeWidth={2} opacity={0.18} />
   </g>
 );
 

@@ -20,7 +20,7 @@ const Recite: React.FC = () => {
     <AbsoluteFill>
       <Stage>
         <Defs />
-        <g transform="translate(960 560) scale(1.5) translate(-960 -560)">
+        <g transform="translate(960 560) scale(1.5) translate(-960 -560)" filter="url(#dof2)">
           <MosqueInterior light={0.8} depth={5} carpetRows={false} />
         </g>
         <rect width={1920} height={1080} fill={C.navy} opacity={0.35} />
@@ -115,7 +115,7 @@ const Encourage: React.FC = () => {
     <AbsoluteFill>
       <Stage>
         <Defs />
-        <g transform="translate(960 560) scale(1.6) translate(-960 -560)">
+        <g transform="translate(960 560) scale(1.6) translate(-960 -560)" filter="url(#dof2)">
           <MosqueInterior light={1} depth={5} carpetRows={false} />
         </g>
         <rect width={1920} height={1080} fill={C.navy} opacity={0.3} />

@@ -12,7 +12,7 @@ import { S6 } from "./film/scenes/S6";
 import { S7 } from "./film/scenes/S7";
 import "./film/fonts";
 
-const defaults: FilmProps = { showSubtitles: true, ambienceVolume: 0.35 };
+const defaults: FilmProps = { showSubtitles: true, ambienceVolume: 1 };
 const sceneComps = [S1, S2, S3, S4, S5, S6, S7];
 
 export const RemotionRoot: React.FC = () => {

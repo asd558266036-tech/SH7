@@ -72,7 +72,7 @@ const Celebrate: React.FC = () => {
     <AbsoluteFill>
       <Stage>
         <Defs />
-        <g transform="translate(960 540) scale(1.35) translate(-960 -540)">
+        <g transform="translate(960 540) scale(1.35) translate(-960 -540)" filter="url(#dof2)">
           <MosqueInterior light={1} depth={5} carpetRows={false} />
         </g>
         <rect width={1920} height={1080} fill={C.navy} opacity={0.32} />

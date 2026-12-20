@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, getStaticFiles, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import "./fonts";
-import { Grain, Vignette } from "./fx";
+import { Grain, LightSweep, Vignette } from "./fx";
 import { SCENES, sceneStart } from "./script";
 import { C, sec } from "./theme";
 import { Subtitles } from "./Subtitles";
@@ -43,7 +43,10 @@ export const Film: React.FC<FilmProps> = ({ showSubtitles, ambienceVolume }) => 
         return (
           <Sequence key={scene.id} from={from} durationInFrames={dur} name={`${i + 1}. ${scene.title}`}>
             <SceneFade first={i === 0} last={i === SCENES.length - 1}>
-              <Comp />
+              <AbsoluteFill style={{ filter: "contrast(1.06) saturate(1.08)" }}>
+                <Comp />
+              </AbsoluteFill>
+              {i > 0 ? <LightSweep at={2} /> : null}
               <Vignette />
               <Grain />
               {showSubtitles ? <Subtitles phrases={scene.narration} seconds={scene.seconds} /> : null}

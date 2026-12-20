@@ -17,7 +17,7 @@ const Home: React.FC<{ f: number }> = ({ f }) => {
     <g>
       <Sky t={0.78} id="homeSky" />
       <Sun x={1600} y={200} r={44} intensity={0.7} />
-      <MosqueSkyline x={160} y={900} scale={0.7} color="#D2B286" windows={0.2} rim={0.9} />
+      <g filter="url(#dof1)"><MosqueSkyline x={160} y={900} scale={0.7} color="#D2B286" windows={0.2} rim={0.9} /></g>
       {/* بيت بواجهة مقطوعة يظهر داخله */}
       <g transform="translate(1000 900)">
         <rect x={0} y={-460} width={900} height={460} fill="#A9794C" />
@@ -68,6 +68,17 @@ const School: React.FC<{ f: number }> = ({ f }) => {
           </g>
         ))}
         <rect x={610} y={-150} width={180} height={150} fill="#2F5A46" />
+        {/* مظلة المدخل وظلال الواجهة */}
+        <path d="M 560 -170 L 840 -170 L 870 -150 L 530 -150 Z" fill="#B9A27A" />
+        <rect x={0} y={-520} width={1400} height={520} fill="url(#shadeG)" />
+        <rect x={0} y={-24} width={1400} height={24} fill="#000" opacity={0.12} />
+        {new Array(7).fill(0).map((_, i) => (
+          <rect key={`s${i}`} x={70 + i * 190} y={-440} width={110} height={40} fill="#FFFFFF" opacity={0.18} />
+        ))}
+      </g>
+      <g filter="url(#dof1)">
+        <Palm x={1750} y={900} s={1.4} />
+        <rect x={1640} y={820} width={10} height={80} fill="#6A5A48" />
       </g>
       <Palm x={120} y={890} s={1.1} />
       <rect x={-200} y={880} width={2320} height={260} fill="#BDB3A3" />
@@ -90,7 +101,7 @@ const Street: React.FC<{ f: number }> = ({ f }) => {
     <g>
       <Sky t={interpolate(f, [0, 420], [0.75, 0.5], clamp)} id="streetSky" />
       <Sun x={1500} y={interpolate(f, [0, 420], [300, 560], clamp)} r={52} />
-      <NajdiHouses x={-60} y={900} count={7} seed={11} light={0.3} />
+      <g filter="url(#dof1)"><NajdiHouses x={-60} y={900} count={7} seed={11} light={0.3} /></g>
       <rect x={-200} y={900} width={2320} height={240} fill="#CDAE82" />
       {/* حاوية نظافة */}
       <g transform="translate(1180 930)">

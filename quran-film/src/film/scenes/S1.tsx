@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Defs, Figure } from "../figures";
-import { Dust, LightLeak, Stage } from "../fx";
+import { Dust, Haze, LightLeak, Stage } from "../fx";
 import { Clock, Majlis, MosqueSkyline, NajdiHouses, Palm, Rays, Sky, Sun } from "../sets";
 import { SCENES } from "../script";
 import { SceneShots } from "../SceneKit";
@@ -70,6 +70,7 @@ const Dawn: React.FC = () => {
         <Palm x={1620} y={1015} s={1.1} sway={Math.sin(f / 45 + 1) * 3} color="#13241A" />
         <rect x={-100} y={995} width={2120} height={120} fill="#0E1626" />
       </Stage>
+      <Haze y={80} opacity={0.7} />
       <Dust count={36} area={[700, 300, 1100, 700]} />
       <LightLeak x={64} y={58} opacity={0.3} />
       <AbsoluteFill style={{ alignItems: "center", paddingTop: 150, opacity: titleO }}>
@@ -82,6 +83,7 @@ const Dawn: React.FC = () => {
             direction: "rtl",
             letterSpacing: spacing * 0.2,
             transform: `translateY(${titleY}px)`,
+            clipPath: `inset(-20% -5% -20% ${interpolate(f, [110, 175], [105, -5], clamp)}%)`,
             textShadow: "0 6px 40px rgba(0,0,0,0.55), 0 0 30px rgba(201,162,75,0.35)",
           }}
         >
