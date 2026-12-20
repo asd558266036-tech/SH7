@@ -51,16 +51,16 @@ mixscene s1 $T/b1.wav
 # المشهد 2: هواء خارجي ثم قاعة المسجد (16–25ث)
 air 17 $T/a2.wav; hall 9 $T/h2.wav
 ffmpeg -loglevel error -y -i $T/a2.wav -i $T/h2.wav -filter_complex "[0][1]acrossfade=d=1.0" $T/b2.wav
-mixscene s2 $T/b2.wav "$(place door 0.6 0.5)" "$(place steps_out 2.5 0.6)" "$(place steps_out 9.5 0.6)" "$(place steps_hall 16.5 0.5)"
+mixscene s2 $T/b2.wav "$(place door 0.6 0.15)" "$(place steps_out 2.5 0.18)" "$(place steps_out 9.5 0.18)" "$(place steps_hall 16.5 0.15)"
 
 # المشهد 3: قاعة المسجد + تقليب صفحات
-hall 30 $T/b3.wav; mixscene s3 $T/b3.wav "$(place pageturn 7.3 0.6)" "$(place pageturn_short 22.5 0.5)"
+hall 30 $T/b3.wav; mixscene s3 $T/b3.wav "$(place pageturn 7.3 0.18)" "$(place pageturn_short 22.5 0.15)"
 # المشهد 4: خارج / بيت / مدرسة / حي
-air 35 $T/b4.wav; mixscene s4 $T/b4.wav "$(place steps_out 0.8 0.5)" "$(place steps_out 4.5 0.5)"
+air 35 $T/b4.wav; mixscene s4 $T/b4.wav "$(place steps_out 0.8 0.15)" "$(place steps_out 4.5 0.15)"
 # المشهد 5 و6 و7: قاعة المسجد
-hall 27 $T/b5.wav; mixscene s5 $T/b5.wav "$(place pageturn_short 1.0 0.5)"
+hall 27 $T/b5.wav; mixscene s5 $T/b5.wav "$(place pageturn_short 1.0 0.15)"
 air 12 $T/a6.wav; hall 13 $T/h6.wav
 ffmpeg -loglevel error -y -i $T/a6.wav -i $T/h6.wav -filter_complex "[0][1]acrossfade=d=1.0" $T/b6.wav
-mixscene s6 $T/b6.wav "$(place pageturn 13.5 0.5)"
-hall 23 $T/b7.wav; mixscene s7 $T/b7.wav "$(place pageturn 9.4 0.7)"
+mixscene s6 $T/b6.wav "$(place pageturn 13.5 0.15)"
+hall 23 $T/b7.wav; mixscene s7 $T/b7.wav "$(place pageturn 9.4 0.21)"
 rm -rf "$T"
